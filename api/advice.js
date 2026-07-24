@@ -1,10 +1,10 @@
-const data = require('./_data');
+const { admin } = require('./_supabase');
 
-module.exports = (req, res) => {
+module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
   const { plantId, moisture, sunlight } = req.body || {};
-  const plant = data.getPlantById(plantId);
-  if (!plant) return res.status(404).json({ error: 'Plant not found' });
+  const { data: plant, error } = await admin.from('plants').select('*').eq('id', plantId).single();
+  if (error || !plant) return res.status(404).json({ error: 'Plant not found' });
 
   const currentMoisture = moisture != null ? moisture : plant.moisture;
   const currentSun = sunlight != null ? sunlight : plant.sunlight;

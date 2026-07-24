@@ -1,34 +1,65 @@
-const data = require('./_data');
+const { admin } = require('./_supabase');
 
-module.exports = (req, res) => {
+async function getUserFromRequest(req){
+  const auth = req.headers.authorization || '';
+  const token = auth.replace('Bearer ', '').trim();
+  if (!token) return null;
+  try {
+    const { data, error } = await admin.auth.getUser(token);
+    if (error) return null;
+    return data && data.user ? data.user : null;
+  } catch (e){
+    return null;
+  }
+}
+
+module.exports = async (req, res) => {
   const method = req.method;
 
   if (method === 'GET'){
-    const plants = data.getAllPlants();
-    return res.status(200).json(plants);
+    const { data, error } = await admin.from('plants').select('*').order('id');
+    if (error) return res.status(500).json({ error: error.message });
+    return res.status(200).json(data || []);
   }
 
   if (method === 'POST'){
     const body = req.body || {};
-    const plant = data.addPlant(body);
-    return res.status(201).json(plant);
+    // optionally attach owner
+    const user = await getUserFromRequest(req);
+    const row = { name: body.name, species: body.species, moisture: body.moisture ?? 50, sunlight: body.sunlight ?? 6 };
+    if (user) row.owner = user.id;
+    const { data, error } = await admin.from('plants').insert(row).select().single();
+    if (error) return res.status(500).json({ error: error.message });
+    return res.status(201).json(data);
   }
 
   if (method === 'PUT' || method === 'PATCH'){
-    const id = req.query && (req.query.id || req.url.split('?')[1]);
-    // Vercel passes query parameters in req.query for frameworks; fallback to body.id
     const body = req.body || {};
-    const targetId = body.id || (req.query && req.query.id);
-    if (!targetId) return res.status(400).json({ error: 'id required' });
-    const updated = data.updatePlant(targetId, body);
-    if (!updated) return res.status(404).json({ error: 'Not found' });
-    return res.status(200).json(updated);
+    const id = body.id || (req.query && req.query.id);
+    if (!id) return res.status(400).json({ error: 'id required' });
+    // basic ownership: allow update if admin key or owner matches
+    const user = await getUserFromRequest(req);
+    // fetch existing
+    const { data: existing, error: e1 } = await admin.from('plants').select('*').eq('id', id).single();
+    if (e1) return res.status(404).json({ error: 'Not found' });
+    if (existing.owner && (!user || existing.owner !== user.id)) return res.status(403).json({ error: 'Forbidden' });
+
+    const changes = {};
+    ['name','species','moisture','sunlight'].forEach(k=>{ if (body[k] !== undefined) changes[k] = body[k]; });
+    const { data, error } = await admin.from('plants').update(changes).eq('id', id).select().single();
+    if (error) return res.status(500).json({ error: error.message });
+    return res.status(200).json(data);
   }
 
   if (method === 'DELETE'){
-    const targetId = req.query && req.query.id;
-    if (!targetId) return res.status(400).json({ error: 'id required' });
-    data.deletePlant(targetId);
+    const id = req.query && req.query.id;
+    if (!id) return res.status(400).json({ error: 'id required' });
+    const user = await getUserFromRequest(req);
+    const { data: existing, error: e1 } = await admin.from('plants').select('*').eq('id', id).single();
+    if (e1) return res.status(404).json({ error: 'Not found' });
+    if (existing.owner && (!user || existing.owner !== user.id)) return res.status(403).json({ error: 'Forbidden' });
+    const { error } = await admin.from('plants').delete().eq('id', id);
+    if (error) return res.status(500).json({ error: error.message });
     return res.status(204).end();
   }
 

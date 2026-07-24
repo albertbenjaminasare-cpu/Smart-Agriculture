@@ -26,8 +26,20 @@ Notes
 Vercel deployment steps
 1. Create a Vercel account and connect your GitHub repo.
 2. Add the repo and select the project root for deployment.
-3. Verify the build command (npm run build) and the output directory (dist or default). Vercel will detect the static frontend and serve api/* as serverless functions.
-4. Deploy and visit the site. The API will be available at /api/plants and /api/advice.
+3. Add the following environment variables in the Vercel project settings:
+   - SUPABASE_URL = <your-supabase-url>
+   - SUPABASE_SERVICE_ROLE_KEY = <your-service-role-key>  (server-side only; keep secret)
+   - SUPABASE_ANON_KEY = <your-anon-key> (used by serverless if needed)
+   - VITE_SUPABASE_URL = same as SUPABASE_URL
+   - VITE_SUPABASE_ANON_KEY = your anon key
+4. Verify the build command (Vercel will run the frontend build) and the output directory. Vercel will serve API functions from /api.
+5. Deploy and visit the site. The API will be available at /api/plants and /api/advice.
+
+Supabase setup
+1. Create a Supabase project at https://app.supabase.com
+2. Open SQL editor and run the SQL in supabase_schema.sql to create the plants table
+3. Copy the project URL and anon/service_role keys into Vercel env vars above
+4. (Optional) Enable Row Level Security and add policies to restrict access to authenticated users; see supabase_schema.sql for sample policy snippets.
 
 Project defense (elevator pitch + talking points)
 

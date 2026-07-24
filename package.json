@@ -1,0 +1,9 @@
+{
+  "name": "gardenmate",
+  "private": true,
+  "workspaces": ["frontend","backend"],
+  "dependencies": {
+    "@supabase/supabase-js": "^2.27.0",
+    "dotenv": "^16.0.0"
+  }
+}

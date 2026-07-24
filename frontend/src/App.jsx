@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from 'react'
 import axios from 'axios'
+import { supabase } from './supabaseClient'
 
 export default function App(){
   const [plants, setPlants] = useState([])
   const [selected, setSelected] = useState(null)
   const [advice, setAdvice] = useState(null)
+  const [email, setEmail] = useState('')
+  const [user, setUser] = useState(null)
+  const [loadingAuth, setLoadingAuth] = useState(false)
 
-  useEffect(()=>{ fetchPlants() }, [])
+  useEffect(()=>{ fetchPlants(); const s = supabase.auth.onAuthStateChange((event, session)=>{ setUser(session?.user || null) }); return ()=> s.subscription.unsubscribe(); }, [])
 
   const apiBase = (typeof window !== 'undefined' && window.location.hostname.includes('localhost')) ? 'http://localhost:3000' : '';
 
@@ -17,14 +21,43 @@ export default function App(){
 
   async function askAdvice(plant){
     setSelected(plant)
-    const res = await axios.post(`${apiBase}/api/advice`, { plantId: plant.id })
+    const token = (await supabase.auth.getSession()).data?.session?.access_token
+    const headers = token ? { Authorization: `Bearer ${token}` } : {}
+    const res = await axios.post(`${apiBase}/api/advice`, { plantId: plant.id }, { headers })
     setAdvice(res.data)
+  }
+
+  async function signIn(){
+    setLoadingAuth(true)
+    const { error } = await supabase.auth.signInWithOtp({ email })
+    setLoadingAuth(false)
+    if (error) alert(error.message)
+    else alert('Check your email for a magic link to sign in.')
+  }
+
+  async function signOut(){
+    await supabase.auth.signOut();
+    setUser(null)
   }
 
   return (
     <div style={{padding:20,fontFamily:'sans-serif'}}>
       <h1>GardenMate</h1>
       <p>Smart garden assistant — select a plant and request advice.</p>
+
+      <div style={{marginBottom:16}}>
+        {user ? (
+          <div>
+            Signed in as {user.email} <button onClick={signOut}>Sign out</button>
+          </div>
+        ) : (
+          <div>
+            <input placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)} />
+            <button onClick={signIn} disabled={loadingAuth}>{loadingAuth ? 'Sending...' : 'Sign in / Sign up'}</button>
+            <small style={{display:'block',marginTop:6}}>Signing in gives you per-user ownership for created plants.</small>
+          </div>
+        )}
+      </div>
 
       <div style={{display:'flex',gap:20}}>
         <div style={{flex:1}}>
