@@ -1,30 +1,65 @@
-# AgroTech | Modernizing Agriculture Everywhere
+GardenMate — Gemma 4 Hackathon demo
 
-This is our team-project for the hackathon **Zeitgeist'21** organized by **IIT-Ropar**. The team consisted of 4 members, and we secured the [2nd Position](https://drive.google.com/file/d/1631blGdfqp4Jmbi2JM_8LzY24VNuVzQH/view) in the hackathon. The members of the team were as follows:
-- [Vishesh Mittal](https://github.com/Elemento24)
-- [Aditya Raj](https://github.com/Adityahulk)
-- [Arpit Agarwal](https://github.com/aarpit1010)
-- [Harsh Mahajan](https://github.com/harsh-8989)
-<br/>
-<br/>
+Overview
 
-## Our Aim
-- As time passed, more technological advances appeared in **agriculture**. The tractor was introduced, followed by new tillage and harvesting equipment, irrigation and air seeding technology, all leading to higher yields and improved quality of the food and fibre that was grown. 
-- Nowadays, people call **Machine Learning & Artificial Intelligence** as the **new electricity**. Hence, our aim is to equip agriculture with the jolting advantages of this new electricity.
-- We brainstormed with all the possible enhancements that ML & AI has to offer in the agricultural sector, and we tailored the ML pipeline as per the enhancements.
-- The features used were **complex**, but were made to be **very simple to use** and **friendly** and also **interactive**.
-<br/>
-<br/>
+GardenMate is a full‑stack demo: a smart garden assistant that tracks plants, shows simple telemetry, and provides AI-like advice (rule-based) for watering and light.
 
-## About the Project
+Quick dev
 
-This project is made as a step towards integrating **AI revolution with Agriculture**. It facilitates smart agriculture with features like **chatbot for queries**, **integrated crop and fertilizer recommendation system** and **prediction of plant disease transmission**. This software is ready to be deployed on servers and clouds .
-The software pipeline of project can be considered of **mapping of three parts**:
-- Machine Learning, Deep learning, transformer, etc. model training, saving and inference deployment.
-- Django Backend AI integration, backend programming, module development and admin preparation
-- Front end development, feature designing and integration
-<br/>
-<br/>
+1. Backend (local dev): cd backend && npm install && npm run dev
+2. Frontend: cd frontend && npm install && npm run dev
 
-## Further Information
-We prepared a presentation covering all the **major and minor aspects** of this project. You can find it [here](https://docs.google.com/presentation/d/13mn8-CZsIsQaihdfeXiqxW0qLv7svGiIkEfqUuER8z0/edit?usp=sharing).
+To deploy both frontend and backend on Vercel (recommended for hackathon):
+- The repo includes serverless API endpoints under /api that implement the backend logic. Deploy the repository root to Vercel and the frontend will be served with the API available at /api/*.
+- In production you should replace the in-memory/file-based store with a managed DB (Supabase, Postgres, or Vercel KV) for persistence.
+
+Docker (backend only): docker build -t gardenmate-backend ./backend && docker run -p 3000:3000 gardenmate-backend
+
+Features
+- REST API for plants (CRUD) via serverless functions
+- Simple advice engine based on plant type, soil moisture, and sunlight
+- React frontend (Vite) that lists plants and requests advice
+
+Notes
+- The serverless API uses a module-scoped in-memory store seeded from backend/garden.json for demo purposes. On Vercel, filesystem writes are ephemeral — for persistent data use an external DB.
+
+Vercel deployment steps
+1. Create a Vercel account and connect your GitHub repo.
+2. Add the repo and select the project root for deployment.
+3. Verify the build command (npm run build) and the output directory (dist or default). Vercel will detect the static frontend and serve api/* as serverless functions.
+4. Deploy and visit the site. The API will be available at /api/plants and /api/advice.
+
+Project defense (elevator pitch + talking points)
+
+Elevator pitch (20s): GardenMate is a lightweight smart-garden assistant that helps home gardeners maintain healthy plants by tracking moisture and sunlight and giving concise, actionable advice. It’s built for quick deployment (serverless + static frontend) so judges can try it instantly.
+
+Architecture (30s):
+- Frontend: Vite + React UI served as a static site.
+- Backend: Serverless API endpoints under /api (Vercel) implementing CRUD and an advice engine.
+- Data: Demo uses a small JSON seed; recommend Supabase/Postgres for production.
+
+Demo script (60s):
+1. Open the app, show the Plants list.
+2. Select a plant and click "Get advice" — show recommendations change based on moisture/sunlight.
+3. Create a new plant (use API) and show how advice adapts.
+
+Key technical decisions (30s):
+- Vite + React for fast client development and quick UI iteration.
+- Serverless APIs for zero-infra deployment and easy scaling at hackathon pace.
+- Rule-based advice now; easy to replace with an LLM or ML model later.
+
+Risks & mitigations (30s):
+- Ephemeral storage on Vercel — mitigate by using Supabase/Vercel KV for persistence.
+- Cold-starts for serverless functions — minimize work in handlers and use warm-up if needed.
+
+Potential extensions (30s):
+- Integrate local IoT sensors (ESP32) to stream real telemetry.
+- Add ML model for plant disease detection from images.
+- Add authentication and user accounts, per-user garden data.
+
+FAQ prep (short answers):
+- Q: How is data stored? A: Demo uses seeded JSON for quick deploy; use Supabase for production persistence.
+- Q: How would you add an LLM? A: Replace advice endpoint to call an LLM with context and constraints; cache results.
+
+Contact / Next steps
+- If you want, deploy to Vercel now and I’ll prepare a 3-slide demo and speaker notes.

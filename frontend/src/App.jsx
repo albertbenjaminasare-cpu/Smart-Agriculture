@@ -8,14 +8,16 @@ export default function App(){
 
   useEffect(()=>{ fetchPlants() }, [])
 
+  const apiBase = (typeof window !== 'undefined' && window.location.hostname.includes('localhost')) ? 'http://localhost:3000' : '';
+
   async function fetchPlants(){
-    const res = await axios.get('http://localhost:3000/api/plants')
+    const res = await axios.get(`${apiBase}/api/plants`)
     setPlants(res.data)
   }
 
   async function askAdvice(plant){
     setSelected(plant)
-    const res = await axios.post('http://localhost:3000/api/advice', { plantId: plant.id })
+    const res = await axios.post(`${apiBase}/api/advice`, { plantId: plant.id })
     setAdvice(res.data)
   }
 
