@@ -1,0 +1,26 @@
+{
+  "plants": [
+    {
+      "id": 1,
+      "name": "Basil",
+      "species": "basil",
+      "moisture": 40,
+      "sunlight": 6
+    },
+    {
+      "id": 2,
+      "name": "Aloe",
+      "species": "aloe",
+      "moisture": 30,
+      "sunlight": 4
+    },
+    {
+      "id": 3,
+      "name": "Tomato",
+      "species": "tomato",
+      "moisture": 55,
+      "sunlight": 8
+    }
+  ],
+  "nextId": 4
+}
